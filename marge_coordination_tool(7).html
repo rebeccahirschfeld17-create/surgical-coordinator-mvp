@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Marge — Surgical Case Coordination</title>
+
+
+
+<style>
+:root{
+  --page:#eef2f6;
+  --surface:#ffffff;
+  --surface-alt:#f6f8fb;
+  --ink:#1f2428;
+  --muted:#66707a;
+  --line:#cfd6de;
+  --line-soft:#e7ebef;
+
+  --navy:#23384d;
+  --navy-2:#34516d;
+  --navy-3:#e7eef6;
+
+  --red:#a33b3b;
+  --red-soft:#f7ebeb;
+
+  --green:#3f6d57;
+  --green-soft:#e9f3ed;
+
+  --amber:#9c7a2c;
+  --amber-soft:#f8f3e5;
+
+  --focus:#2d5f8b;
+  --shadow:0 1px 2px rgba(20,30,40,.05);
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;
+  background:var(--page);
+  color:var(--ink);
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:14px;
+  line-height:1.45;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:focus,input:focus,select:focus,textarea:focus{
+  outline:2px solid rgba(45,95,139,.25);
+  outline-offset:1px;
+}
+.app{
+  display:grid;
+  grid-template-columns:248px minmax(0,1fr);
+  min-height:100vh;
+}
+aside{
+  background:var(--navy);
+  color:#fff;
+  border-right:1px solid #17283a;
+  padding:0;
+  position:sticky;
+  top:0;
+  height:100vh;
+}
+aside>div:first-child{
+  padding:24px 22px 20px;
+  border-bottom:1px solid rgba(255,255,255,.12);
+}
+.brand{
+  font-size:27px;
+  font-weight:700;
+  letter-spacing:0;
+  line-height:1;
+}
+.tag{
+  margin-top:7px;
+  color:#d5dde6;
+  font-size:12px;
+}
+.nav{
+  padding:14px 10px;
+}
+.nav button{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  border:0;
+  background:transparent;
+  color:#e4e9ee;
+  padding:10px 12px;
+  margin:1px 0;
+  text-align:left;
+  border-left:3px solid transparent;
+  font-weight:500;
+}
+.nav button:hover{
+  background:rgba(255,255,255,.06);
+}
+.nav button.active{
+  background:#fff;
+  color:var(--navy);
+  border-left-color:#a33b3b;
+  font-weight:700;
+}
+.count{
+  min-width:24px;
+  padding:1px 6px;
+  text-align:center;
+  font-size:11px;
+  background:rgba(255,255,255,.14);
+  color:inherit;
+}
+.nav button.active .count{
+  background:var(--navy-3);
+}
+main{
+  width:100%;
+  max-width:1500px;
+  padding:28px 34px 56px;
+}
+.topbar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:24px;
+  margin-bottom:20px;
+  padding-bottom:18px;
+  border-bottom:1px solid var(--line);
+}
+h1{
+  margin:0;
+  color:var(--ink);
+  font-size:26px;
+  font-weight:700;
+  letter-spacing:-.01em;
+}
+.subtitle{
+  margin-top:5px;
+  color:var(--muted);
+  font-size:13px;
+}
+.primary,.secondary,.danger{
+  min-height:36px;
+  padding:8px 13px;
+  border-radius:2px;
+  font-weight:700;
+  border:1px solid;
+}
+.primary{
+  background:var(--navy-2);
+  border-color:var(--navy-2);
+  color:#fff;
+}
+.primary:hover{background:var(--navy);border-color:var(--navy)}
+.secondary{
+  background:#fff;
+  border-color:var(--line);
+  color:var(--ink);
+}
+.secondary:hover{background:var(--surface-alt)}
+.danger{
+  background:#fff;
+  border-color:#bc7777;
+  color:var(--red);
+}
+.danger:hover{background:var(--red-soft)}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:20px;
+}
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
+}
+.metric{
+  padding:16px 18px;
+  border-top:3px solid var(--navy-2);
+}
+.metric .num{
+  font-size:30px;
+  line-height:1;
+  font-weight:700;
+  color:var(--navy);
+}
+.metric .label{
+  margin-top:7px;
+  color:var(--muted);
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+.section{
+  padding:0;
+}
+.section-title{
+  margin:0;
+  padding:13px 16px;
+  font-size:14px;
+  font-weight:700;
+  background:var(--surface-alt);
+  border-bottom:1px solid var(--line);
+}
+.columns{
+  display:grid;
+  grid-template-columns:minmax(0,1.55fr) minmax(320px,.75fr);
+  gap:16px;
+}
+.table-wrap{
+  width:100%;
+  overflow:auto;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:#fff;
+}
+thead{background:#f3f6f9}
+th{
+  padding:9px 12px;
+  color:#59616a;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.055em;
+  border-bottom:1px solid var(--line);
+  text-align:left;
+  white-space:nowrap;
+}
+td{
+  padding:11px 12px;
+  border-bottom:1px solid var(--line-soft);
+  vertical-align:middle;
+}
+tbody tr:last-child td{border-bottom:0}
+tr.case-row:hover{
+  background:#f4f7fa;
+}
+tr.case-row{cursor:pointer}
+.pill{
+  display:inline-block;
+  padding:2px 6px;
+  border:1px solid;
+  border-radius:2px;
+  font-size:11px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.pill.good{color:var(--green);background:var(--green-soft);border-color:#9fb8a9}
+.pill.warn{color:var(--amber);background:var(--amber-soft);border-color:#d1b98f}
+.pill.bad{color:var(--red);background:var(--red-soft);border-color:#d3a09c}
+.pill.blue{color:var(--navy-2);background:#e8eef5;border-color:#aab9c8}
+.calendar-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(235px,1fr));
+  gap:14px;
+  overflow:auto;
+}
+.day{
+  min-height:280px;
+  background:#fff;
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
+}
+.day-head{
+  padding:12px 14px;
+  background:var(--navy);
+  color:#fff;
+  border-bottom:1px solid #17283a;
+  font-weight:700;
+}
+.slot{
+  margin:0;
+  padding:13px 14px;
+  border-bottom:1px solid var(--line-soft);
+  background:#fff;
+}
+.slot:last-child{border-bottom:0}
+.slot strong{display:block;margin-bottom:3px}
+.slot.cancelled{
+  text-decoration:line-through;
+  color:#816f6c;
+  background:#faf6f6;
+}
+.slot.empty{
+  color:var(--muted);
+  background:#f8fafc;
+  font-style:italic;
+}
+.slot button{
+  margin-top:8px;
+  font-size:12px;
+}
+.drawer-backdrop,
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(18,25,31,.42);
+  z-index:20;
+}
+.drawer{
+  position:fixed;
+  top:0;
+  right:0;
+  width:min(560px,100%);
+  height:100vh;
+  overflow:auto;
+  z-index:21;
+  background:#fff;
+  border-left:1px solid #929aa1;
+  box-shadow:-8px 0 24px rgba(22,29,35,.15);
+  padding:26px;
+}
+.drawer h2{
+  margin:0 0 4px;
+  font-size:24px;
+}
+.detail-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0;
+  margin:18px 0;
+  border:1px solid var(--line);
+}
+.detail{
+  padding:12px 14px;
+  background:#fff;
+  border-right:1px solid var(--line-soft);
+  border-bottom:1px solid var(--line-soft);
+}
+.detail:nth-child(2n){border-right:0}
+.detail:nth-last-child(-n+2){border-bottom:0}
+.detail label{
+  display:block;
+  margin-bottom:3px;
+  color:var(--muted);
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+.detail div{font-weight:700}
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:12px 0 18px;
+}
+.timeline{
+  margin-top:22px;
+  border-top:1px solid var(--line);
+  padding-top:16px;
+}
+.event{
+  position:relative;
+  padding:0 0 17px 18px;
+  border-left:2px solid #d5dde6;
+}
+.event:before{
+  content:"";
+  position:absolute;
+  width:8px;
+  height:8px;
+  left:-5px;
+  top:4px;
+  background:var(--navy-2);
+}
+.event .time{
+  margin-top:3px;
+  color:var(--muted);
+  font-size:11px;
+}
+.modal-backdrop{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  z-index:30;
+}
+.modal{
+  width:min(580px,100%);
+  max-height:90vh;
+  overflow:auto;
+  background:#fff;
+  border:1px solid #929aa1;
+  box-shadow:0 18px 40px rgba(20,27,33,.2);
+  padding:24px;
+}
+.modal h2{
+  margin:0 0 18px;
+  font-size:22px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--line);
+}
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+.field{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.field.full{grid-column:1/-1}
+label{
+  color:#394048;
+  font-size:12px;
+  font-weight:700;
+}
+input,select,textarea{
+  width:100%;
+  border:1px solid #adb4bb;
+  border-radius:0;
+  background:#fff;
+  color:var(--ink);
+  padding:9px 10px;
+}
+textarea{
+  min-height:96px;
+  resize:vertical;
+}
+.modal-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:8px;
+  margin-top:20px;
+  padding-top:16px;
+  border-top:1px solid var(--line);
+}
+.notice{
+  margin:12px 0;
+  padding:11px 12px;
+  background:var(--amber-soft);
+  border:1px solid #d6c3a2;
+  border-left:4px solid var(--amber);
+  color:#6f531f;
+}
+.settings{
+  max-width:760px;
+  padding:18px;
+}
+.settings .field{margin-bottom:16px}
+.empty-state{
+  padding:48px 18px;
+  color:var(--muted);
+  text-align:center;
+}
+.hidden{display:none!important}
+hr{border:0;border-top:1px solid var(--line)}
+@media(max-width:1050px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .columns{grid-template-columns:1fr}
+}
+@media(max-width:820px){
+  .app{grid-template-columns:1fr}
+  aside{
+    position:static;
+    height:auto;
+  }
+  aside>div:first-child{padding:18px}
+  .nav{
+    display:flex;
+    overflow:auto;
+    padding:8px 10px 10px;
+  }
+  .nav button{
+    width:auto;
+    min-width:max-content;
+    border-left:0;
+    border-bottom:3px solid transparent;
+  }
+  .nav button.active{
+    border-bottom-color:#a33b3b;
+  }
+  main{padding:22px 16px 44px}
+  .calendar-grid{grid-template-columns:repeat(4,245px)}
+}
+@media(max-width:560px){
+  .grid{grid-template-columns:1fr}
+  .topbar{flex-direction:column}
+  .form-grid,.detail-grid{grid-template-columns:1fr}
+  .detail{border-right:0}
+  .detail:nth-last-child(-n+2){border-bottom:1px solid var(--line-soft)}
+  .detail:last-child{border-bottom:0}
+}
+</style>
+
+
+
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div><div class="brand">Marge</div><div class="tag">Surgical Operations</div></div>
+    <div class="nav">
+      <button data-view="dashboard" class="active">Dashboard</button>
+      <button data-view="cases">Cases <span class="count" id="caseCount">0</span></button>
+      <button data-view="calendar">OR Calendar</button>
+      <button data-view="recalls">Recalls <span class="count" id="recallCount">0</span></button>
+      <button data-view="settings">Settings</button>
+    </div>
+  </aside>
+  <main>
+    <div id="view"></div>
+  </main>
+</div>
+
+<div id="drawerRoot"></div>
+<div id="modalRoot"></div>
+
+<script>
+const STORAGE_KEY='marge_state_v1';
+function createDemoState(){
+  const today=new Date(); today.setHours(12,0,0,0);
+  const iso=d=>d.toISOString().slice(0,10);
+  const addDays=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return iso(d)};
+  const nextOR=(()=>{const d=new Date(today);let delta=(3-d.getDay()+7)%7;if(delta===0)delta=7;d.setDate(d.getDate()+delta);return d})();
+  const or2=new Date(nextOR);or2.setDate(or2.getDate()+7);
+  const or3=new Date(or2);or3.setDate(or3.getDate()+7);
+
+  const history=(...items)=>items.map((text,i)=>({at:new Date(Date.now()-(items.length-i)*86400000).toISOString(),text})).reverse();
+
+  return {
+    settings:{surgeonName:'Dr. Morgan',orWeekday:3,slotsPerDay:3},
+    cases:[
+      {id:'demo1',patient:'Eleanor Price',mrn:'MRN-10482',procedure:'Carpal tunnel release',insurance:'Aetna',referralDate:addDays(-9),createdAt:new Date(Date.now()-9*86400000).toISOString(),stage:'referral',flag:null,history:history('Referral received from primary care office')},
+      {id:'demo2',patient:'Martin Delgado',mrn:'MRN-11739',procedure:'Trigger finger release',insurance:'UnitedHealthcare',referralDate:addDays(-16),createdAt:new Date(Date.now()-16*86400000).toISOString(),stage:'clearance',flag:'Missing EKG',history:history('Referral created','Pre-op clearance requested','Flag set — Missing EKG: PCP office contacted')},
+      {id:'demo3',patient:'Naomi Chen',mrn:'MRN-10914',procedure:'Cubital tunnel release',insurance:'Blue Cross Blue Shield',referralDate:addDays(-24),createdAt:new Date(Date.now()-24*86400000).toISOString(),stage:'auth_submitted',flag:null,history:history('Referral created','Medical clearance completed','Authorization submitted with clinical notes')},
+      {id:'demo4',patient:'Harold Benton',mrn:'MRN-10277',procedure:'Ganglion cyst excision',insurance:'Cigna',referralDate:addDays(-31),createdAt:new Date(Date.now()-31*86400000).toISOString(),stage:'auth_info',flag:'Insurer requested imaging',history:history('Referral created','Clearance completed','Authorization submitted','Information requested: MRI report needed')},
+      {id:'demo5',patient:'Sofia Ramirez',mrn:'MRN-12188',procedure:'De Quervain release',insurance:'Oxford',referralDate:addDays(-38),createdAt:new Date(Date.now()-38*86400000).toISOString(),stage:'auth_denied',flag:'Peer-to-peer due',history:history('Referral created','Clearance completed','Authorization submitted','Prior authorization denied: conservative therapy not documented')},
+      {id:'demo6',patient:'James Whitaker',mrn:'MRN-11562',procedure:'Carpal tunnel release',insurance:'Medicare',referralDate:addDays(-42),createdAt:new Date(Date.now()-42*86400000).toISOString(),stage:'auth_approved',flag:null,history:history('Referral created','Clearance completed','Authorization approved')},
+      {id:'demo7',patient:'Leah Gold',mrn:'MRN-11903',procedure:'Trigger thumb release',insurance:'Aetna',referralDate:addDays(-29),createdAt:new Date(Date.now()-29*86400000).toISOString(),stage:'scheduled',scheduledDate:iso(nextOR),slot:1,flag:null,history:history('Referral created','Clearance completed','Authorization approved','Scheduled for upcoming OR day')},
+      {id:'demo8',patient:'Robert Mills',mrn:'MRN-11210',procedure:'Ulnar nerve decompression',insurance:'Blue Cross Blue Shield',referralDate:addDays(-35),createdAt:new Date(Date.now()-35*86400000).toISOString(),stage:'scheduled',scheduledDate:iso(nextOR),slot:2,flag:'Confirm transportation',history:history('Referral created','Clearance completed','Authorization approved','Scheduled for upcoming OR day')},
+      {id:'demo9',patient:'Priya Shah',mrn:'MRN-12301',procedure:'Carpal tunnel release',insurance:'UnitedHealthcare',referralDate:addDays(-47),createdAt:new Date(Date.now()-47*86400000).toISOString(),stage:'cancelled',scheduledDate:iso(nextOR),slot:3,flag:null,cancelledAt:new Date().toISOString(),history:history('Referral created','Authorization approved','Scheduled','Case cancelled: patient illness')},
+      {id:'demo10',patient:'Thomas Greene',mrn:'MRN-10855',procedure:'Ganglion cyst excision',insurance:'Medicare',referralDate:addDays(-55),createdAt:new Date(Date.now()-55*86400000).toISOString(),stage:'scheduled',scheduledDate:iso(or2),slot:1,flag:null,history:history('Referral created','Authorization approved','Scheduled')},
+      {id:'demo11',patient:'Maya Brooks',mrn:'MRN-12444',procedure:'Trigger finger release',insurance:'Cigna',referralDate:addDays(-60),createdAt:new Date(Date.now()-60*86400000).toISOString(),stage:'completed',scheduledDate:addDays(-5),slot:1,flag:null,history:history('Referral created','Authorization approved','Case completed and recalls generated')}
+    ],
+    recalls:[
+      {id:'r1',caseId:'demo11',label:'1-day follow-up',dueDate:addDays(-4),done:true},
+      {id:'r2',caseId:'demo11',label:'1-week follow-up',dueDate:addDays(2),done:false},
+      {id:'r3',caseId:'demo11',label:'1-month follow-up',dueDate:addDays(25),done:false}
+    ]
+  };
+}
+const defaultState=createDemoState();
+let state=load();
+function seedDemoCases(){
+  if(state.cases && state.cases.length) return;
+  const today=new Date();
+  const iso=d=>d.toISOString().slice(0,10);
+  const nextWed=()=>{const d=new Date();let delta=(3-d.getDay()+7)%7;if(delta===0)delta=7;d.setDate(d.getDate()+delta);return iso(d);}
+  state.cases=[
+    {id:'c1',patient:'Sarah Mitchell',mrn:'MRN-10483',procedure:'Cataract Surgery (Right Eye)',insurance:'Aetna',referralDate:iso(today),createdAt:new Date().toISOString(),stage:'referral',flag:null,history:[{at:new Date().toISOString(),text:'Referral received from community optometrist'}]},
+    {id:'c2',patient:'John Ramirez',mrn:'MRN-10511',procedure:'YAG Laser Capsulotomy',insurance:'UnitedHealthcare',referralDate:iso(today),createdAt:new Date().toISOString(),stage:'clearance',flag:'Waiting for retinal clearance',history:[{at:new Date().toISOString(),text:'Awaiting retina specialist note'}]},
+    {id:'c3',patient:'Emily Chen',mrn:'MRN-10422',procedure:'Pterygium Excision',insurance:'BCBS',referralDate:iso(today),createdAt:new Date().toISOString(),stage:'auth_submitted',flag:null,history:[{at:new Date().toISOString(),text:'Authorization submitted'}]},
+    {id:'c4',patient:'Robert Green',mrn:'MRN-10377',procedure:'Glaucoma Tube Shunt',insurance:'Medicare',referralDate:iso(today),createdAt:new Date().toISOString(),stage:'auth_denied',flag:'Peer-to-peer requested',history:[{at:new Date().toISOString(),text:'Prior authorization denied'}]},
+    {id:'c5',patient:'Lisa Patel',mrn:'MRN-10290',procedure:'Upper Eyelid Blepharoplasty',insurance:'Cigna',referralDate:iso(today),createdAt:new Date().toISOString(),stage:'auth_approved',flag:null,history:[{at:new Date().toISOString(),text:'Ready for scheduling'}]},
+    {id:'c6',patient:'Michael Brooks',mrn:'MRN-10118',procedure:'Cataract Surgery (Left Eye)',insurance:'Aetna',referralDate:iso(today),createdAt:new Date().toISOString(),stage:'scheduled',scheduledDate:nextWed(),slot:1,flag:null,history:[{at:new Date().toISOString(),text:'Scheduled at ambulatory surgery center'}]}
+  ];
+  state.recalls=[
+    {id:'r1',caseId:'c6',label:'1-week follow-up',dueDate:nextWed(),done:false}
+  ];
+  save();
+}
+seedDemoCases();
+
+let currentView='dashboard';
+
+function load(){
+  try{
+    const saved=localStorage.getItem(STORAGE_KEY);
+    return saved?JSON.parse(saved):structuredClone(defaultState);
+  }catch(e){return structuredClone(defaultState)}
+}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));renderNavCounts();}
+function uid(){return crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(16).slice(2)}
+function now(){return new Date().toISOString()}
+function fmtDate(s){if(!s)return'—';return new Date(s+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
+function fmtDateTime(s){return new Date(s).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
+function esc(s=''){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function stageLabel(s){return ({
+ referral:'New referral',clearance:'Awaiting clearance',cleared:'Cleared',
+ auth_submitted:'Auth submitted',auth_info:'Info requested',auth_denied:'Auth denied',
+ auth_approved:'Auth approved',scheduled:'Scheduled',day_of:'Day-of',completed:'Completed',
+ cancelled:'Cancelled'
+})[s]||s}
+function pillClass(s){
+ if(['cleared','auth_approved','completed'].includes(s))return'good';
+ if(['auth_denied','cancelled'].includes(s))return'bad';
+ if(['auth_submitted','auth_info','clearance'].includes(s))return'warn';
+ return'blue';
+}
+function log(c,text){c.history=c.history||[];c.history.unshift({at:now(),text});}
+function nextOccurrences(weekday,count=4){
+ const out=[],d=new Date(); d.setHours(12,0,0,0);
+ let delta=(weekday-d.getDay()+7)%7; if(delta===0)delta=7;
+ d.setDate(d.getDate()+delta);
+ for(let i=0;i<count;i++){out.push(new Date(d));d.setDate(d.getDate()+7)}
+ return out;
+}
+function dateKey(d){return d.toISOString().slice(0,10)}
+function renderNavCounts(){
+ document.getElementById('caseCount').textContent=state.cases.filter(c=>!['completed','cancelled'].includes(c.stage)).length;
+ document.getElementById('recallCount').textContent=state.recalls.filter(r=>!r.done).length;
+}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{currentView=b.dataset.view;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));render()});
+
+function header(title,subtitle,button=true){
+ return `<div class="topbar"><div><h1>${title}</h1><div class="subtitle">${subtitle}</div></div>${button?'<button class="primary" onclick="openNewReferral()">+ New referral</button>':''}</div>`
+}
+function activeCases(){return state.cases.filter(c=>!['completed','cancelled'].includes(c.stage))}
+function render(){
+ const v=document.getElementById('view');
+ if(currentView==='dashboard')v.innerHTML=renderDashboard();
+ if(currentView==='cases')v.innerHTML=renderCases();
+ if(currentView==='calendar')v.innerHTML=renderCalendar();
+ if(currentView==='recalls')v.innerHTML=renderRecalls();
+ if(currentView==='settings')v.innerHTML=renderSettings();
+ renderNavCounts();
+}
+function renderDashboard(){
+ const active=activeCases();
+ const flags=active.filter(c=>c.flag).length;
+ const auth=active.filter(c=>['auth_submitted','auth_info','auth_denied'].includes(c.stage)).length;
+ const wait=active.filter(c=>c.stage==='auth_approved'&&!c.scheduledDate).length;
+ return header('Good '+(new Date().getHours()<12?'morning':'afternoon'),`${esc(state.settings.surgeonName)} · ${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][state.settings.orWeekday]} OR days`)
+ +`<div class="grid">
+ <div class="card metric"><div class="num">${active.length}</div><div class="label">Active cases</div></div>
+ <div class="card metric"><div class="num">${auth}</div><div class="label">In authorization</div></div>
+ <div class="card metric"><div class="num">${wait}</div><div class="label">Ready to schedule</div></div>
+ <div class="card metric"><div class="num">${flags}</div><div class="label">Open flags</div></div></div>
+ <div class="columns">
+ <div class="card section"><div class="section-title">Cases needing attention</div>${caseTable(active.filter(c=>c.flag||['auth_info','auth_denied','referral'].includes(c.stage)).slice(0,8))}</div>
+ <div class="card section"><div class="section-title">Next OR days</div>${miniCalendar()}</div>
+ </div>`;
+}
+function caseTable(cases){
+ if(!cases.length)return`<div class="empty-state">No cases here yet.</div>`;
+ return `<div class="table-wrap"><table><thead><tr><th>Patient</th><th>Procedure</th><th>Status</th><th>OR date</th><th>Flag</th></tr></thead><tbody>
+ ${cases.map(c=>`<tr class="case-row" onclick="openCase('${c.id}')"><td><strong>${esc(c.patient)}</strong><br><span style="color:var(--muted);font-size:12px">${esc(c.mrn||'')}</span></td><td>${esc(c.procedure)}</td><td><span class="pill ${pillClass(c.stage)}">${stageLabel(c.stage)}</span></td><td>${fmtDate(c.scheduledDate)}</td><td>${c.flag?`<span class="pill bad">${esc(c.flag)}</span>`:'—'}</td></tr>`).join('')}
+ </tbody></table></div>`;
+}
+function renderCases(){
+ return header('Cases','Every case moves through the real coordination workflow.')
+ +`<div class="card section"><div class="section-title">All cases</div>${caseTable(state.cases.slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)))}</div>`;
+}
+function miniCalendar(){
+ return nextOccurrences(Number(state.settings.orWeekday),4).map(d=>{
+  const k=dateKey(d),scheduled=state.cases.filter(c=>c.scheduledDate===k&&c.stage!=='cancelled').length;
+  return `<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee"><span>${fmtDate(k)}</span><strong>${scheduled}/${state.settings.slotsPerDay} booked</strong></div>`
+ }).join('');
+}
+function renderCalendar(){
+ const days=nextOccurrences(Number(state.settings.orWeekday),4);
+ return header('OR Calendar','The next four real OR dates, computed from your settings.')
+ +`<div class="calendar-grid">${days.map(d=>renderDay(d)).join('')}</div>`;
+}
+function renderDay(d){
+ const k=dateKey(d);
+ const cases=state.cases.filter(c=>c.scheduledDate===k).sort((a,b)=>(a.slot||0)-(b.slot||0));
+ let slots=[];
+ for(let i=1;i<=Number(state.settings.slotsPerDay);i++){
+  const c=cases.find(x=>Number(x.slot)===i);
+  if(c){
+    slots.push(`<div class="slot ${c.stage==='cancelled'?'cancelled':''}" onclick="openCase('${c.id}')"><strong>Slot ${i}: ${esc(c.patient)}</strong><br><span>${esc(c.procedure)}</span></div>`)
+  }else{
+    const cancelled=state.cases.find(x=>x.scheduledDate===k&&Number(x.slot)===i&&x.stage==='cancelled');
+    if(cancelled){
+      slots.push(`<div class="slot cancelled"><strong>Slot ${i}: ${esc(cancelled.patient)}</strong><br>Cancelled</div><div class="slot empty">Open slot<br><button class="secondary" onclick="event.stopPropagation();fillWaitlist('${k}',${i})">Fill from waitlist</button></div>`)
+    }else{
+      slots.push(`<div class="slot empty">Slot ${i}: Open</div>`)
+    }
+  }
+ }
+ return `<div class="day"><div class="day-head">${fmtDate(k)}</div>${slots.join('')}</div>`;
+}
+function renderRecalls(){
+ const recalls=state.recalls.slice().sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
+ return header('Recalls','Follow-up reminders generated at day-of or added manually.',false)
+ +`<div class="topbar"><div></div><button class="primary" onclick="openManualRecall()">+ Add recall</button></div>
+ <div class="card section">${recalls.length?`<table><thead><tr><th>Patient</th><th>Type</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>${recalls.map(r=>{
+ const c=state.cases.find(c=>c.id===r.caseId);
+ return `<tr><td>${esc(c?.patient||r.patient||'Unknown')}</td><td>${esc(r.label)}</td><td>${fmtDate(r.dueDate)}</td><td>${r.done?'<span class="pill good">Done</span>':'<span class="pill warn">Open</span>'}</td><td><button class="secondary" onclick="toggleRecall('${r.id}')">${r.done?'Reopen':'Complete'}</button></td></tr>`
+ }).join('')}</tbody></table>`:`<div class="empty-state">No recalls yet.</div>`}</div>`;
+}
+function renderSettings(){
+ return header('Settings','Configure Marge for the surgeon’s actual workflow.',false)
+ +`<div class="card section settings">
+ <div class="field"><label>Surgeon name</label><input id="surgeonName" value="${esc(state.settings.surgeonName)}"></div>
+ <div class="field"><label>OR day of week</label><select id="orWeekday">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((x,i)=>`<option value="${i}" ${Number(state.settings.orWeekday)===i?'selected':''}>${x}</option>`).join('')}</select></div>
+ <div class="field"><label>Slots per OR day</label><input id="slotsPerDay" type="number" min="1" max="20" value="${state.settings.slotsPerDay}"></div>
+ <button class="primary" onclick="saveSettings()">Save settings</button>
+ <hr style="border:0;border-top:1px solid var(--line);margin:28px 0">
+ <div class="section-title">Testing controls</div>
+ <div class="notice">This permanently deletes every case, recall, note, and setting saved in this browser.</div>
+ <button class="danger" onclick="clearAll()">Clear all data</button>
+ </div>`;
+}
+function openNewReferral(){
+ modal(`<h2>New referral</h2><div class="form-grid">
+ <div class="field"><label>Patient name</label><input id="patient"></div>
+ <div class="field"><label>MRN</label><input id="mrn"></div>
+ <div class="field full"><label>Procedure</label><input id="procedure"></div>
+ <div class="field"><label>Insurance</label><input id="insurance"></div>
+ <div class="field"><label>Referral date</label><input id="referralDate" type="date" value="${dateKey(new Date())}"></div>
+ <div class="field full"><label>Initial note</label><textarea id="note"></textarea></div></div>
+ <div class="modal-actions"><button class="secondary" onclick="closeModal()">Cancel</button><button class="primary" onclick="createReferral()">Create referral</button></div>`)
+}
+function createReferral(){
+ const patient=document.getElementById('patient').value.trim(),procedure=document.getElementById('procedure').value.trim();
+ if(!patient||!procedure)return alert('Patient name and procedure are required.');
+ const c={id:uid(),patient,mrn:document.getElementById('mrn').value.trim(),procedure,
+ insurance:document.getElementById('insurance').value.trim(),referralDate:document.getElementById('referralDate').value,
+ createdAt:now(),stage:'referral',flag:null,history:[]};
+ log(c,'Referral created'+(document.getElementById('note').value.trim()?': '+document.getElementById('note').value.trim():''));
+ state.cases.push(c);save();closeModal();render();openCase(c.id);
+}
+function openCase(id){
+ const c=state.cases.find(x=>x.id===id);if(!c)return;
+ document.getElementById('drawerRoot').innerHTML=`<div class="drawer-backdrop" onclick="closeDrawer()"></div><div class="drawer">
+ <button class="secondary" style="float:right" onclick="closeDrawer()">Close</button>
+ <h2>${esc(c.patient)}</h2><div class="subtitle">${esc(c.procedure)}</div>
+ <div style="margin-top:12px"><span class="pill ${pillClass(c.stage)}">${stageLabel(c.stage)}</span> ${c.flag?`<span class="pill bad">${esc(c.flag)}</span>`:''}</div>
+ <div class="detail-grid"><div class="detail"><label>MRN</label><div>${esc(c.mrn||'—')}</div></div><div class="detail"><label>Insurance</label><div>${esc(c.insurance||'—')}</div></div>
+ <div class="detail"><label>Referral date</label><div>${fmtDate(c.referralDate)}</div></div><div class="detail"><label>OR date</label><div>${fmtDate(c.scheduledDate)}</div></div></div>
+ <div class="section-title">Next actions</div><div class="actions">${actionButtons(c)}</div>
+ <div class="section-title">Case controls</div><div class="actions">
+ <button class="secondary" onclick="addFlag('${c.id}')">${c.flag?'Update flag':'Add flag'}</button>
+ <button class="secondary" onclick="addNote('${c.id}')">Add note</button>
+ <button class="danger" onclick="cancelCase('${c.id}')">Cancel case</button></div>
+ <div class="timeline"><div class="section-title">Activity</div>${(c.history||[]).map(h=>`<div class="event"><div>${esc(h.text)}</div><div class="time">${fmtDateTime(h.at)}</div></div>`).join('')}</div>
+ </div>`;
+}
+function actionButtons(c){
+ if(c.stage==='referral')return `<button class="primary" onclick="transitionNote('${c.id}','clearance','Start clearance','Document clearance requirements or outreach')">Start clearance</button>`;
+ if(c.stage==='clearance')return `<button class="primary" onclick="transitionNote('${c.id}','cleared','Mark cleared','Document clearance decision')">Mark cleared</button>`;
+ if(c.stage==='cleared')return `<button class="primary" onclick="transitionNote('${c.id}','auth_submitted','Submit authorization','Enter submission details')">Submit authorization</button>`;
+ if(c.stage==='auth_submitted')return `<button class="primary" onclick="transitionNote('${c.id}','auth_approved','Approve authorization','Enter approval details')">Approved</button><button class="secondary" onclick="transitionNote('${c.id}','auth_info','Information requested','What information was requested?')">Info requested</button><button class="danger" onclick="transitionNote('${c.id}','auth_denied','Prior authorization denied','Enter denial reason')">Denied</button>`;
+ if(c.stage==='auth_info')return `<button class="primary" onclick="transitionNote('${c.id}','auth_submitted','Resubmit authorization','Document response and resubmission')">Resubmit</button>`;
+ if(c.stage==='auth_denied')return `<button class="primary" onclick="transitionNote('${c.id}','auth_submitted','Appeal submitted','Document appeal rationale')">Submit appeal</button><button class="secondary" onclick="transitionNote('${c.id}','cancelled','Accept denial','Document decision')">Accept denial</button>`;
+ if(c.stage==='auth_approved')return `<button class="primary" onclick="openSchedule('${c.id}')">Schedule case</button>`;
+ if(c.stage==='scheduled')return `<button class="primary" onclick="transitionNote('${c.id}','day_of','Mark day-of','Document day-of status')">Day-of</button>`;
+ if(c.stage==='day_of')return `<button class="primary" onclick="completeCase('${c.id}')">Complete case</button>`;
+ return `<span class="subtitle">No further workflow actions.</span>`;
+}
+function transitionNote(id,next,title,promptText){
+ modal(`<h2>${title}</h2><div class="field"><label>${promptText}</label><textarea id="transitionNote"></textarea></div>
+ <div class="modal-actions"><button class="secondary" onclick="closeModal()">Cancel</button><button class="primary" onclick="applyTransition('${id}','${next}','${title}')">Confirm</button></div>`);
+}
+function applyTransition(id,next,title){
+ const note=document.getElementById('transitionNote').value.trim();if(!note)return alert('A note is required.');
+ const c=state.cases.find(x=>x.id===id);c.stage=next;log(c,`${title}: ${note}`);
+ if(next==='cancelled')c.cancelledAt=now();
+ save();closeModal();openCase(id);render();
+}
+function openSchedule(id){
+ const dates=nextOccurrences(Number(state.settings.orWeekday),12).map(dateKey);
+ modal(`<h2>Schedule case</h2><div class="form-grid">
+ <div class="field"><label>OR date</label><select id="schedDate">${dates.map(d=>`<option value="${d}">${fmtDate(d)}</option>`).join('')}</select></div>
+ <div class="field"><label>Slot</label><select id="schedSlot">${Array.from({length:Number(state.settings.slotsPerDay)},(_,i)=>`<option value="${i+1}">Slot ${i+1}</option>`).join('')}</select></div>
+ <div class="field full"><label>Scheduling note</label><textarea id="schedNote"></textarea></div></div>
+ <div class="modal-actions"><button class="secondary" onclick="closeModal()">Cancel</button><button class="primary" onclick="scheduleCase('${id}')">Schedule</button></div>`)
+}
+function scheduleCase(id){
+ const d=document.getElementById('schedDate').value,s=Number(document.getElementById('schedSlot').value),note=document.getElementById('schedNote').value.trim();
+ if(!note)return alert('A scheduling note is required.');
+ const occupied=state.cases.find(c=>c.id!==id&&c.scheduledDate===d&&Number(c.slot)===s&&c.stage!=='cancelled');
+ if(occupied)return alert('That slot is already occupied.');
+ const c=state.cases.find(x=>x.id===id);c.scheduledDate=d;c.slot=s;c.stage='scheduled';log(c,`Scheduled for ${fmtDate(d)}, slot ${s}: ${note}`);
+ save();closeModal();closeDrawer();render();
+}
+function cancelCase(id){
+ transitionNote(id,'cancelled','Cancel case','Cancellation reason and disposition');
+}
+function addFlag(id){
+ modal(`<h2>Case flag</h2><div class="field"><label>Flag</label><input id="flagText"></div><div class="field" style="margin-top:12px"><label>Decision / note</label><textarea id="flagNote"></textarea></div>
+ <div class="modal-actions"><button class="secondary" onclick="closeModal()">Cancel</button><button class="primary" onclick="saveFlag('${id}')">Save flag</button></div>`)
+}
+function saveFlag(id){
+ const f=document.getElementById('flagText').value.trim(),n=document.getElementById('flagNote').value.trim();if(!f||!n)return alert('Flag and note are required.');
+ const c=state.cases.find(x=>x.id===id);c.flag=f;log(c,`Flag set — ${f}: ${n}`);save();closeModal();openCase(id);render();
+}
+function addNote(id){
+ modal(`<h2>Add case note</h2><div class="field"><label>Note</label><textarea id="caseNote"></textarea></div><div class="modal-actions"><button class="secondary" onclick="closeModal()">Cancel</button><button class="primary" onclick="saveNote('${id}')">Add note</button></div>`)
+}
+function saveNote(id){const n=document.getElementById('caseNote').value.trim();if(!n)return alert('A note is required.');const c=state.cases.find(x=>x.id===id);log(c,n);save();closeModal();openCase(id)}
+function fillWaitlist(date,slot){
+ const eligible=state.cases.filter(c=>c.stage==='auth_approved'&&!c.scheduledDate).sort((a,b)=>new Date(a.referralDate||a.createdAt)-new Date(b.referralDate||b.createdAt));
+ if(!eligible.length)return alert('No authorization-approved patients are waiting.');
+ const c=eligible[0];c.scheduledDate=date;c.slot=slot;c.stage='scheduled';log(c,`Backfilled into cancelled slot on ${fmtDate(date)}, slot ${slot}.`);
+ save();render();alert(`${c.patient} was moved into the open slot.`);
+}
+function completeCase(id){
+ const c=state.cases.find(x=>x.id===id);c.stage='completed';log(c,'Case completed and recalls generated.');
+ const base=new Date((c.scheduledDate||dateKey(new Date()))+'T12:00:00');
+ [[1,'1-day follow-up'],[7,'1-week follow-up'],[30,'1-month follow-up']].forEach(([days,label])=>{const d=new Date(base);d.setDate(d.getDate()+days);state.recalls.push({id:uid(),caseId:id,label,dueDate:dateKey(d),done:false})});
+ save();closeDrawer();render();
+}
+function openManualRecall(){
+ modal(`<h2>Add recall</h2><div class="form-grid"><div class="field full"><label>Case</label><select id="recallCase">${state.cases.map(c=>`<option value="${c.id}">${esc(c.patient)} — ${esc(c.procedure)}</option>`).join('')}</select></div>
+ <div class="field"><label>Recall label</label><input id="recallLabel" placeholder="e.g., Check pathology"></div><div class="field"><label>Due date</label><input id="recallDue" type="date"></div></div>
+ <div class="modal-actions"><button class="secondary" onclick="closeModal()">Cancel</button><button class="primary" onclick="saveManualRecall()">Add recall</button></div>`)
+}
+function saveManualRecall(){
+ const caseId=document.getElementById('recallCase').value,label=document.getElementById('recallLabel').value.trim(),dueDate=document.getElementById('recallDue').value;
+ if(!caseId||!label||!dueDate)return alert('All fields are required.');
+ state.recalls.push({id:uid(),caseId,label,dueDate,done:false});save();closeModal();render();
+}
+function toggleRecall(id){const r=state.recalls.find(x=>x.id===id);r.done=!r.done;save();render()}
+function saveSettings(){
+ state.settings.surgeonName=document.getElementById('surgeonName').value.trim()||'Surgeon';
+ state.settings.orWeekday=Number(document.getElementById('orWeekday').value);
+ state.settings.slotsPerDay=Math.max(1,Number(document.getElementById('slotsPerDay').value)||1);
+ save();render();alert('Settings saved.');
+}
+function clearAll(){
+ if(!confirm('Delete all Marge data in this browser?'))return;
+ state=structuredClone(defaultState);save();render();
+}
+function modal(content){document.getElementById('modalRoot').innerHTML=`<div class="modal-backdrop"><div class="modal">${content}</div></div>`}
+function closeModal(){document.getElementById('modalRoot').innerHTML=''}
+function closeDrawer(){document.getElementById('drawerRoot').innerHTML=''}
+render();
+</script>
+</body>
+</html>
