@@ -1,0 +1,163 @@
+{
+  "_comment": "Checklist rules engine config. Each case's checklist = baseItems (filtered by `when`) + lens add-ons + surgeon extras + payer extras. `dueDaysBefore` = the item is expected done by this many days before surgery; an open item is flagged once days-to-surgery <= dueDaysBefore. `scope: patient` items are shared across both eyes (completing one completes the other).",
+  "flagTiers": [
+    {
+      "daysBefore": 2,
+      "severity": "critical",
+      "label": "2-day"
+    },
+    {
+      "daysBefore": 5,
+      "severity": "high",
+      "label": "5-day"
+    },
+    {
+      "daysBefore": 10,
+      "severity": "medium",
+      "label": "10-day"
+    }
+  ],
+  "stalledAfterDays": 5,
+  "readyHoursBefore": 48,
+  "hpMaxAgeDays": 30,
+  "baseItems": [
+    {
+      "key": "pcp_clearance",
+      "label": "Medical clearance from PCP received",
+      "group": "Medical",
+      "dueDaysBefore": 10,
+      "scope": "patient"
+    },
+    {
+      "key": "hp_on_file",
+      "label": "H&P on file (within 30 days of surgery)",
+      "group": "Medical",
+      "dueDaysBefore": 5,
+      "scope": "patient"
+    },
+    {
+      "key": "anticoag_instructions",
+      "label": "Anticoagulant instructions given",
+      "group": "Medical",
+      "dueDaysBefore": 7,
+      "scope": "patient",
+      "when": "patient.onAnticoagulant"
+    },
+    {
+      "key": "biometry",
+      "label": "Biometry / measurements done",
+      "group": "Lens",
+      "dueDaysBefore": 10
+    },
+    {
+      "key": "consent",
+      "label": "Consent signed",
+      "group": "Patient",
+      "dueDaysBefore": 5
+    },
+    {
+      "key": "prior_auth",
+      "label": "Prior auth approved",
+      "group": "Insurance",
+      "dueDaysBefore": 10,
+      "scope": "patient",
+      "when": "payer.requiresPriorAuth"
+    },
+    {
+      "key": "lens_in_inventory",
+      "label": "Lens confirmed in inventory",
+      "group": "Lens",
+      "dueDaysBefore": 5
+    },
+    {
+      "key": "drops_sent",
+      "label": "Drop instructions sent",
+      "group": "Patient",
+      "dueDaysBefore": 5
+    },
+    {
+      "key": "arrival_reminder",
+      "label": "Fasting / arrival reminder sent",
+      "group": "Patient",
+      "dueDaysBefore": 2
+    },
+    {
+      "key": "ride_home",
+      "label": "Ride home confirmed",
+      "group": "Patient",
+      "dueDaysBefore": 2,
+      "scope": "patient"
+    }
+  ],
+  "lensAddOns": {
+    "monofocal": [],
+    "toric": [
+      {
+        "key": "toric_marking",
+        "label": "Astigmatism marking / axis planning done",
+        "group": "Lens",
+        "dueDaysBefore": 5
+      },
+      {
+        "key": "financial_waiver",
+        "label": "Financial waiver (ABN) signed",
+        "group": "Financial",
+        "dueDaysBefore": 7
+      },
+      {
+        "key": "payment_collected",
+        "label": "Out-of-pocket payment collected",
+        "group": "Financial",
+        "dueDaysBefore": 5
+      }
+    ],
+    "premium": [
+      {
+        "key": "premium_counseling",
+        "label": "Premium lens counseling done",
+        "group": "Financial",
+        "dueDaysBefore": 10,
+        "scope": "patient"
+      },
+      {
+        "key": "financial_waiver",
+        "label": "Financial waiver (ABN) signed",
+        "group": "Financial",
+        "dueDaysBefore": 7
+      },
+      {
+        "key": "payment_collected",
+        "label": "Out-of-pocket payment collected",
+        "group": "Financial",
+        "dueDaysBefore": 5
+      }
+    ]
+  },
+  "surgeonExtras": {
+    "dr-okafor": [
+      {
+        "key": "okafor_oct",
+        "label": "Macular OCT reviewed (Dr. Okafor requirement)",
+        "group": "Medical",
+        "dueDaysBefore": 10
+      }
+    ],
+    "dr-lindqvist": [],
+    "dr-ramos": [
+      {
+        "key": "ramos_ekg",
+        "label": "EKG within 6 months (Dr. Ramos, age 70+)",
+        "group": "Medical",
+        "dueDaysBefore": 10,
+        "scope": "patient",
+        "when": "patient.age70plus"
+      }
+    ]
+  },
+  "payerExtras": {
+    "humana-ma": [],
+    "aetna-ma": [],
+    "medicare": [],
+    "bcbs-ppo": []
+  }
+}

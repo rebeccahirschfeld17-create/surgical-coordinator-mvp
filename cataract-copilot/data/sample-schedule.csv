@@ -1,0 +1,6 @@
+Appt Date,Arrival Time,MRN,Patient Last Name,Patient First Name,DOB,Home Phone,Preferred Language,Surgeon,Procedure,Laterality,Primary Insurance,IOL Model,IOL Power,IOL Cyl,IOL Category,PCP Name,PCP Fax,Anticoagulant
+12/18/2026,7:30 AM,DEMO-20011,Okonkwo,Bernard,04/12/1951,(555) 0190-2231,English,"Okafor, Adaeze MD",Cataract w/ IOL,Right,Traditional Medicare,ClearView M1,+21.0,,Monofocal,Dr. Grace Liu,(555) 201-7732,N
+12/25/2026,8:00 AM,DEMO-20011,Okonkwo,Bernard,04/12/1951,(555) 0190-2231,English,"Okafor, Adaeze MD",Cataract w/ IOL,Left,Traditional Medicare,ClearView M1,+21.5,,Monofocal,Dr. Grace Liu,(555) 201-7732,N
+12/16/2026,9:00 AM,DEMO-20018,Gutiérrez,Rosa,09/03/1955,(555) 0191-4410,Spanish,"Ramos, Sofia MD",Cataract w/ IOL,OS,Humana Medicare Advantage,ClearView Toric,+19.5,T3,Toric,Dr. Miguel Ortega,(555) 202-1188,Y
+12/23/2026,7:00 AM,DEMO-10575,Park,Helen,05/27/1953,(555) 0125-3925,English,"Okafor, Adaeze MD",Cataract w/ IOL,OD,Traditional Medicare,ClearView M1,+20.5,,Monofocal,Dr. Grace Liu,(555) 201-7732,N
+12/21/2026,6:30 AM,DEMO-20025,Lambert,Owen,13/45/1950,(555) 0192-0011,English,"Chen, Paul MD",Cataract w/ IOL,OD,Aetna Medicare Advantage,ClearView M1,+22.0,,Monofocal,Dr. Susan Hart,(555) 203-9054,N

@@ -1,0 +1,214 @@
+// Cataract Surgery Coordinator Copilot — DEMO data model.
+//
+// PHI MARKING CONVENTION
+// Any field annotated with `/// @phi` holds protected health information
+// (or would, with real data). lib/phi.ts keeps the same list in code; the
+// logger (lib/log.ts) redacts these fields and must never print them.
+// This demo uses SYNTHETIC data only.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Practice {
+  id       String  @id @default(cuid())
+  name     String
+  phone    String
+  fax      String
+  address  String
+  staff    StaffMember[]
+  surgeons Surgeon[]
+}
+
+model StaffMember {
+  id         String   @id @default(cuid())
+  name       String
+  role       String   // "Surgery Coordinator", "Front Desk", ...
+  practiceId String
+  practice   Practice @relation(fields: [practiceId], references: [id])
+}
+
+model Surgeon {
+  id                String   @id @default(cuid())
+  key               String   @unique // matches config/checklist-rules.json
+  name              String
+  practiceId        String
+  practice          Practice @relation(fields: [practiceId], references: [id])
+  preOpDrops        String   // plain-language protocol text from the practice
+  postOpDrops       String
+  preOpDropsEs      String   // Spanish version, written by the practice (not machine-translated)
+  postOpDropsEs     String
+  preOpRequirements String   // JSON array of strings
+  patients          Patient[]
+}
+
+model Payer {
+  id                String    @id @default(cuid())
+  key               String    @unique
+  name              String
+  requiresPriorAuth Boolean
+  priorAuthRules    String    // plain-language rules
+  priorAuthFax      String?
+  patients          Patient[]
+}
+
+model LensType {
+  id           String          @id @default(cuid())
+  key          String          @unique // "monofocal" | "toric" | "premium" (multifocal/EDOF)
+  name         String
+  category     String          // MONOFOCAL | TORIC | PREMIUM
+  oopPrice     Int             // out-of-pocket per eye, USD; 0 for standard
+  needsWaiver  Boolean
+  needsPayment Boolean
+  cases        SurgeryCase[]
+  inventory    LensInventory[]
+}
+
+model Patient {
+  id                  String  @id @default(cuid())
+  mrn                 String  @unique /// @phi
+  firstName           String  /// @phi
+  lastName            String  /// @phi
+  dob                 String  /// @phi  (YYYY-MM-DD)
+  phone               String  /// @phi
+  preferredLanguage   String  // "en" | "es"
+  pcpName             String  /// @phi
+  pcpFax              String  /// @phi
+  payerId             String
+  payer               Payer   @relation(fields: [payerId], references: [id])
+  surgeonId           String
+  surgeon             Surgeon @relation(fields: [surgeonId], references: [id])
+  onAnticoagulant     Boolean @default(false)
+  rideHomeStatus      String  @default("UNKNOWN") // CONFIRMED | UNKNOWN | NONE
+  rideHomeName        String? /// @phi
+  cases               SurgeryCase[]
+  activity            ActivityLog[]
+  messages            Message[]
+  documents           InboundDocument[] @relation("DocPatient")
+  callNotes           CallNote[]
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+// One SurgeryCase per eye. A patient with both eyes scheduled has two.
+model SurgeryCase {
+  id           String   @id @default(cuid())
+  patientId    String
+  patient      Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  eye          String   // OD (right) | OS (left)
+  surgeryDate  DateTime
+  arrivalTime  String   // "07:30"
+  lensTypeId   String
+  lensType     LensType @relation(fields: [lensTypeId], references: [id])
+  lensModel    String   // model as selected by the surgeon (copied, not chosen by app)
+  lensPower    String   // e.g. "+21.5" — entered by clinical staff, never calculated here
+  lensCyl      String?  // toric cylinder, e.g. "T3"
+  status       String   @default("SCHEDULED") // SCHEDULED | DONE | CANCELLED
+  checklist    ChecklistItem[]
+  activity     ActivityLog[]
+  messages     Message[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([patientId, eye])
+}
+
+model ChecklistItem {
+  id          String      @id @default(cuid())
+  caseId      String
+  case        SurgeryCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  key         String      // rule key, e.g. "pcp_clearance"
+  label       String
+  group       String      // "Medical" | "Insurance" | "Lens" | "Patient comms" | "Financial" | "Day of surgery"
+  sortOrder   Int
+  status      String      @default("OPEN") // OPEN | IN_PROGRESS | DONE | NA
+  note        String?
+  completedBy String?
+  completedAt DateTime?
+  startedAt   DateTime?   // when chasing began (for "stalled" detection)
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([caseId, key])
+}
+
+model ActivityLog {
+  id        String       @id @default(cuid())
+  patientId String?
+  patient   Patient?     @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  caseId    String?
+  case      SurgeryCase? @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  actor     String       // staff member name, or "System"
+  action    String       // short machine-ish verb: "checklist.done", "message.sent", ...
+  detail    String
+  createdAt DateTime     @default(now())
+}
+
+model Message {
+  id         String       @id @default(cuid())
+  patientId  String
+  patient    Patient      @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  caseId     String?
+  case       SurgeryCase? @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  kind       String       // CLEARANCE_REQUEST | FOLLOWUP_D3 | FOLLOWUP_D7 | PRIOR_AUTH | PATIENT_REMINDER
+  channel    String       // FAX | SMS
+  language   String       @default("en")
+  recipient  String       /// @phi  (fax number or phone)
+  recipientName String    /// @phi
+  subject    String
+  body       String       /// @phi
+  status     String       @default("DRAFT") // DRAFT | SENT | DISCARDED
+  generatedBy String      @default("template") // "template" | "ai"
+  approvedBy String?
+  sentAt     DateTime?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+}
+
+model InboundDocument {
+  id                 String   @id @default(cuid())
+  receivedAt         DateTime
+  fromFax            String
+  fromName           String
+  pages              Int      @default(1)
+  text               String   /// @phi
+  docType            String?  // CLEARANCE | HP | PRIOR_AUTH_APPROVAL | PRIOR_AUTH_DENIAL | OTHER
+  suggestedPatientId String?
+  suggestedItemKey   String?
+  confidence         Float?
+  matchReason        String?
+  matchedBy          String?  // "ai" | "heuristic"
+  patientId          String?
+  patient            Patient? @relation("DocPatient", fields: [patientId], references: [id])
+  status             String   @default("NEW") // NEW | CONFIRMED | DISMISSED | NEEDS_REVIEW
+  resolvedBy         String?
+  resolvedAt         DateTime?
+}
+
+model LensInventory {
+  id          String   @id @default(cuid())
+  lensTypeId  String
+  lensType    LensType @relation(fields: [lensTypeId], references: [id])
+  model       String
+  power       String
+  cyl         String?
+  qtyOnHand   Int
+  qtyOnOrder  Int      @default(0)
+  backordered Boolean  @default(false)
+
+  @@unique([model, power, cyl])
+}
+
+model CallNote {
+  id        String   @id @default(cuid())
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  author    String
+  raw       String   /// @phi
+  summary   String   /// @phi
+  createdAt DateTime @default(now())
+}
